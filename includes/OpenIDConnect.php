@@ -1,23 +1,4 @@
 <?php
-/*
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
 
 namespace MediaWiki\Extension\OpenIDConnect;
 
@@ -41,6 +22,9 @@ use MediaWiki\User\UserNameUtils;
 use Wikimedia\Assert\Assert;
 use Wikimedia\UUID\GlobalIdGenerator;
 
+/**
+ * @license MIT
+ */
 class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugin {
 
 	/**
@@ -103,13 +87,13 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 	 */
 	private $issuer;
 
-	const OIDC_SUBJECT_SESSION_KEY = 'OpenIDConnectSubject';
-	const OIDC_ISSUER_SESSION_KEY = 'OpenIDConnectIssuer';
-	const OIDC_ACCESSTOKEN_SESSION_KEY = 'OpenIDConnectAccessToken';
-	const OIDC_ACCESSTOKENFULL_SESSION_KEY = 'OpenIDConnectFullAccessToken';
-	const OIDC_IDTOKEN_SESSION_KEY = 'OpenIDConnectIdToken';
-	const OIDC_IDTOKENPAYLOAD_SESSION_KEY = 'OpenIDConnectIdTokenPayload';
-	const OIDC_REFRESHTOKEN_SESSION_KEY = 'OpenIDConnectRefreshToken';
+	private const OIDC_SUBJECT_SESSION_KEY = 'OpenIDConnectSubject';
+	private const OIDC_ISSUER_SESSION_KEY = 'OpenIDConnectIssuer';
+	private const OIDC_ACCESSTOKEN_SESSION_KEY = 'OpenIDConnectAccessToken';
+	private const OIDC_ACCESSTOKENFULL_SESSION_KEY = 'OpenIDConnectFullAccessToken';
+	private const OIDC_IDTOKEN_SESSION_KEY = 'OpenIDConnectIdToken';
+	private const OIDC_IDTOKENPAYLOAD_SESSION_KEY = 'OpenIDConnectIdTokenPayload';
+	private const OIDC_REFRESHTOKEN_SESSION_KEY = 'OpenIDConnectRefreshToken';
 
 	public function __construct(
 		private readonly Config $mainConfig,
@@ -183,10 +167,9 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 		}
 
 		if ( $this->getData()->has( 'scope' ) ) {
-			if ( is_array( $this->getData()->get( 'scope' ) ) ) {
-				$scopes = $this->getData()->get( 'scope' );
-			} else {
-				$scopes = explode( ' ', $this->getData()->get( 'scope' ) );
+			$scopes = $this->getData()->get( 'scope' );
+			if ( !is_array( $scopes ) ) {
+				$scopes = explode( ' ', $scopes );
 			}
 		} else {
 			$scopes = [ 'openid', 'profile', 'email' ];
@@ -390,9 +373,7 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 			if ( $returnTo ) {
 				$title = $this->titleFactory->newFromText( $returnTo );
 			}
-			if ( !$title ) {
-				$title = $this->titleFactory->newMainPage();
-			}
+			$title ??= $this->titleFactory->newMainPage();
 			$this->openIDConnectClient->signOut( $idToken, $title->getFullURL() );
 		}
 	}
@@ -414,12 +395,8 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 	 * @since 1.0
 	 */
 	public function saveExtraAttributes( int $id ): void {
-		if ( $this->subject === null ) {
-			$this->subject = $this->authManager->getAuthenticationSessionData( self::OIDC_SUBJECT_SESSION_KEY );
-		}
-		if ( $this->issuer === null ) {
-			$this->issuer = $this->authManager->getAuthenticationSessionData( self::OIDC_ISSUER_SESSION_KEY );
-		}
+		$this->subject ??= $this->authManager->getAuthenticationSessionData( self::OIDC_SUBJECT_SESSION_KEY );
+		$this->issuer ??= $this->authManager->getAuthenticationSessionData( self::OIDC_ISSUER_SESSION_KEY );
 		$this->openIDConnectStore->saveExtraAttributes( $id, $this->subject, $this->issuer );
 	}
 
@@ -431,10 +408,18 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 		return $this->singleLogout;
 	}
 
+	/**
+	 * @param string $key
+	 * @param array|string|null $value
+	 */
 	private function setSessionSecret( $key, $value ) {
 		$this->authManager->getRequest()->getSession()->setSecret( $key, $value );
 	}
 
+	/**
+	 * @param string $key
+	 * @return array|string|null
+	 */
 	private function getSessionSecret( $key ) {
 		return $this->authManager->getRequest()->getSession()->getSecret( $key );
 	}
@@ -452,19 +437,15 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 			$preferred_username = $this->getClaim( 'preferred_username' );
 		}
 
+		$email ??= '';
 		if ( is_string( $preferred_username ) && strlen( $preferred_username ) > 0 ) {
 			$this->getLogger()->debug( 'Preferred username from identity provider: ' . $preferred_username );
 			// do nothing
 		} elseif ( $this->useRealNameAsUserName && ( $realname ?? '' ) !== '' ) {
 			$preferred_username = $realname;
 			$this->getLogger()->debug( 'Using real name for preferred username: ' . $preferred_username );
-		} elseif ( $this->useEmailNameAsUserName && ( $email ?? '' ) !== '' ) {
-			$pos = strpos( $email, '@' );
-			if ( $pos !== false && $pos > 0 ) {
-				$preferred_username = substr( $email, 0, $pos );
-			} else {
-				$preferred_username = $email;
-			}
+		} elseif ( $this->useEmailNameAsUserName && $email !== '' ) {
+			$preferred_username = explode( '@', $email )[0] ?: $email;
 			$this->getLogger()->debug( 'Using email for preferred username: ' . $preferred_username );
 		} else {
 			$preferred_username = null;
@@ -481,11 +462,7 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 		}
 
 		$title = $this->titleFactory->makeTitleSafe( NS_USER, $preferred_username );
-		if ( $title === null ) {
-			return null;
-		}
-
-		return $title->getText();
+		return $title?->getText();
 	}
 
 	private function getMigratedIdByUserName( ?string $username ): ?string {
@@ -504,9 +481,7 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 	}
 
 	private function getAvailableUsername( ?string $preferred_username ): string {
-		if ( $preferred_username === null ) {
-			$preferred_username = 'User';
-		}
+		$preferred_username ??= 'User';
 
 		$userIdentity = $this->userIdentityLookup->getUserIdentityByName( $preferred_username );
 		if ( !$userIdentity || !$userIdentity->isRegistered() ) {
