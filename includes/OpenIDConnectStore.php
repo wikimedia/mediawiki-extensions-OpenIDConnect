@@ -1,28 +1,12 @@
 <?php
-/*
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
 
 namespace MediaWiki\Extension\OpenIDConnect;
 
 use Wikimedia\Rdbms\ILoadBalancer;
 
+/**
+ * @license MIT
+ */
 class OpenIDConnectStore {
 	public function __construct(
 		private readonly ILoadBalancer $loadBalancer,
@@ -50,7 +34,7 @@ class OpenIDConnectStore {
 	/**
 	 * @param string $subject
 	 * @param string $issuer
-	 * @return array
+	 * @return array{0: ?int, 1: ?string}
 	 */
 	public function findUser( string $subject, string $issuer ): array {
 		$dbr = $this->loadBalancer->getConnection( DB_REPLICA );
@@ -130,23 +114,16 @@ class OpenIDConnectStore {
 
 	/**
 	 * @param string $email
-	 * @return array
+	 * @return array{0: ?int, 1: ?string, 2: string}
 	 */
 	public function getMigratedIdByEmail( string $email ): array {
 		$dbr = $this->loadBalancer->getConnection( DB_REPLICA );
-		switch ( $dbr->getType() ) {
-			case 'mysql':
-				$query = 'CONVERT(user_email USING utf8mb4)';
-				break;
-			case 'sqlite':
-				$query = 'LOWER(CAST(user_email AS TEXT))';
-				break;
-			case 'postgres':
-				$query = 'LOWER(user_email::text)';
-				break;
-			default:
-				$query = 'LOWER(CAST(user_email AS CHAR))';
-		}
+		$query = match ( $dbr->getType() ) {
+			'mysql' => 'CONVERT(user_email USING utf8mb4)',
+			'sqlite' => 'LOWER(CAST(user_email AS TEXT))',
+			'postgres' => 'LOWER(user_email::text)',
+			default => 'LOWER(CAST(user_email AS CHAR))',
+		};
 		$row = $dbr->newSelectQueryBuilder()
 			->select(
 				[
