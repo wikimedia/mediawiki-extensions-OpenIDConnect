@@ -6,5 +6,8 @@
 		]
 	},
 	"openidconnect-desc": "{{desc|name=OpenID Connect|url=https://www.mediawiki.org/wiki/Extension:OpenID_Connect}}",
-	"selectopenidconnectissuer": "Title of OpenID Connect issuer selection page"
+	"selectopenidconnectissuer": "Title of OpenID Connect issuer selection page",
+	"prefs-openidconnect": "Heading on [[Special:Preferences]] for the section that lists the user's OpenID Connect identities.",
+	"openidconnect-prefs-issuer": "Column heading on [[Special:Preferences]] for the issuer (identity provider) of each of the user's OpenID Connect identities.",
+	"openidconnect-prefs-subject": "Column heading on [[Special:Preferences]] for the subject (the user's ID at the identity provider) of each of the user's OpenID Connect identities."
 }

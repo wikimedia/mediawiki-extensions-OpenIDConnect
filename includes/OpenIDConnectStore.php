@@ -82,6 +82,28 @@ class OpenIDConnectStore {
 	}
 
 	/**
+	 * @param int $id user id
+	 * @return array[] the user's identities, each an array with 'subject' and 'issuer' keys
+	 */
+	public function getIdentities( int $id ): array {
+		$dbr = $this->loadBalancer->getConnection( DB_REPLICA );
+		$res = $dbr->newSelectQueryBuilder()
+			->select( [ 'oidc_subject', 'oidc_issuer' ] )
+			->from( 'openid_connect' )
+			->where( [ 'oidc_user' => $id ] )
+			->orderBy( [ 'oidc_issuer', 'oidc_subject' ] )
+			->caller( __METHOD__ )->fetchResultSet();
+		$identities = [];
+		foreach ( $res as $row ) {
+			$identities[] = [
+				'subject' => $row->oidc_subject,
+				'issuer' => $row->oidc_issuer
+			];
+		}
+		return $identities;
+	}
+
+	/**
 	 * @param string $username
 	 * @return string|null
 	 */
