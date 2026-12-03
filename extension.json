@@ -1,6 +1,6 @@
 {
 	"name": "OpenID Connect",
-	"version": "8.4.0",
+	"version": "8.5.0",
 	"author": [
 		"[https://www.mediawiki.org/wiki/User:Cindy.cicalese Cindy Cicalese]"
 	],
@@ -28,10 +28,17 @@
 	"HookHandlers": {
 		"schema": {
 			"class": "MediaWiki\\Extension\\OpenIDConnect\\SchemaHooks"
+		},
+		"preferences": {
+			"class": "MediaWiki\\Extension\\OpenIDConnect\\PreferencesHooks",
+			"services": [
+				"OpenIDConnectStore"
+			]
 		}
 	},
 	"Hooks": {
-		"LoadExtensionSchemaUpdates": "schema"
+		"LoadExtensionSchemaUpdates": "schema",
+		"GetPreferences": "preferences"
 	},
 	"config": {
 		"OpenIDConnect_MigrateUsersByEmail": {

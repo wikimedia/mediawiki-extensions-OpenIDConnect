@@ -5,5 +5,8 @@
 		]
 	},
 	"openidconnect-desc": "Provides authentication using OpenID Connect in conjunction with PluggableAuth",
-	"selectopenidconnectissuer": "Select Authentication Issuer"
+	"selectopenidconnectissuer": "Select Authentication Issuer",
+	"prefs-openidconnect": "OpenID Connect identities",
+	"openidconnect-prefs-issuer": "Issuer",
+	"openidconnect-prefs-subject": "Subject"
 }
