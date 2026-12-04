@@ -30,7 +30,6 @@ use MediaWiki\Extension\PluggableAuth\PluggableAuth;
 use MediaWiki\Rest\RequestInterface;
 use MediaWiki\Rest\ResponseInterface;
 use MediaWiki\Rest\StringStream;
-use MediaWiki\Session\SessionManager;
 use MediaWiki\Session\SessionManagerInterface;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\TitleFactory;
@@ -371,9 +370,10 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 			}
 
 		} catch ( Exception $e ) {
-			$this->getLogger()->debug( $e->__toString() );
-			$errorMessage = $e->__toString();
-			SessionManager::getGlobalSession()->clear();
+			// Leave the session intact: PluggableAuth reads its return URL from it to
+			// show this error. Without it, auto login starts the login again, in a loop.
+			$this->getLogger()->error( 'OpenID Connect authentication failed', [ 'exception' => $e ] );
+			$errorMessage = $e->getMessage();
 		}
 		return false;
 	}
