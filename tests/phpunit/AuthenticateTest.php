@@ -2,9 +2,13 @@
 
 namespace MediaWiki\Extension\OpenIDConnect\Tests;
 
+use Exception;
 use Jumbojett\OpenIDConnectClient;
+use Jumbojett\OpenIDConnectClientException;
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\OpenIDConnect\OpenIDConnect;
 use MediaWikiIntegrationTestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \MediaWiki\Extension\OpenIDConnect\OpenIDConnect::authenticate
@@ -49,7 +53,11 @@ class AuthenticateTest extends MediaWikiIntegrationTestCase {
 			'setTokenEndpointAuthMethodsSupported',
 			'setPrivateKeyJwtGenerator'
 		] );
-		$client->method( 'authenticate' )->willReturn( $result );
+		if ( $result instanceof Exception ) {
+			$client->method( 'authenticate' )->willThrowException( $result );
+		} else {
+			$client->method( 'authenticate' )->willReturn( $result );
+		}
 		$client->method( 'getVerifiedClaims' )->willReturnCallback( static function ( $key ) use ( $realname, $email ) {
 			switch ( $key ) {
 				case 'name':
@@ -356,6 +364,52 @@ class AuthenticateTest extends MediaWikiIntegrationTestCase {
 		$result = $oidc->authenticate( $id, $username, $realname, $email, $errorMessage );
 
 		$this->assertFalse( $result, 'authentication failure' );
+	}
+
+	public function testAuthenticateException() {
+		$config =
+			[
+				'plugin' => 'OpenIDConnect',
+				'data' => [
+					'providerURL' => 'https://provider.url.com',
+					'clientID' => 'clientIDvalue',
+					'clientsecret' => 'clientsecretvalue',
+				]
+			];
+		$client = $this->getClient(
+			$config,
+			new OpenIDConnectClientException( 'Error: invalid_scope Description: Invalid scopes' )
+		);
+
+		$services = $this->getServiceContainer();
+		$session = RequestContext::getMain()->getRequest()->getSession();
+		$session->set( 'PluggableAuthLoginReturnToUrl', 'https://wiki.example.com/return' );
+
+		$logger = $this->createMock( LoggerInterface::class );
+		$logger->expects( $this->once() )->method( 'error' );
+
+		$oidc = new OpenIDConnect(
+			$services->getMainConfig(),
+			$services->getAuthManager(),
+			$client,
+			$services->getUserIdentityLookup(),
+			$services->get( 'UserNameUtils' ),
+			$services->get( 'OpenIDConnectStore' ),
+			$services->getTitleFactory(),
+			$services->getGlobalIdGenerator(),
+			$services->getUserFactory()
+		);
+		$oidc->setLogger( $logger );
+		$oidc->init( 'configId', $config );
+		$result = $oidc->authenticate( $id, $username, $realname, $email, $errorMessage );
+
+		$this->assertFalse( $result, 'authentication failure' );
+		$this->assertSame(
+			'https://wiki.example.com/return',
+			$session->get( 'PluggableAuthLoginReturnToUrl' ),
+			'session data survives the failure'
+		);
+		$this->assertSame( 'Error: invalid_scope Description: Invalid scopes', $errorMessage );
 	}
 
 	public function testAuthenticateRandomUsername() {
