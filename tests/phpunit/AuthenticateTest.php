@@ -124,7 +124,7 @@ class AuthenticateTest extends MediaWikiIntegrationTestCase {
 		$this->assertEquals( $expectedEmail, $email, $testName . ' email' );
 	}
 
-	public function provideAuthenticateSuccess() {
+	public static function provideAuthenticateSuccess() {
 		yield [
 			'New user, preferred username, no conflict',
 			[
