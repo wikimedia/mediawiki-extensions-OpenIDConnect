@@ -226,7 +226,7 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 			}
 		}
 
-		$redirectURL = SpecialPage::getTitleFor( 'PluggableAuthLogin' )->getFullURL();
+		$redirectURL = SpecialPage::getTitleFor( 'PluggableAuthLogin' )->getFullURL( '', false, PROTO_FALLBACK );
 		$this->openIDConnectClient->setRedirectURL( $redirectURL );
 		$this->getLogger()->debug( 'Redirect URL: ' . $redirectURL );
 	}
@@ -390,7 +390,7 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 				$title = $this->titleFactory->newFromText( $returnTo );
 			}
 			$title ??= $this->titleFactory->newMainPage();
-			$this->openIDConnectClient->signOut( $idToken, $title->getFullURL() );
+			$this->openIDConnectClient->signOut( $idToken, $title->getFullURL( '', false, PROTO_FALLBACK ) );
 		}
 	}
 
