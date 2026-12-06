@@ -18,6 +18,7 @@ use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityLookup;
 use MediaWiki\User\UserNameUtils;
+use UnexpectedValueException;
 use Wikimedia\Assert\Assert;
 use Wikimedia\UUID\GlobalIdGenerator;
 
@@ -257,21 +258,30 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 	): bool {
 		try {
 			if ( $this->openIDConnectClient->authenticate() ) {
-				$realname = $this->getClaim( 'name' );
-				$email = $this->getClaim( 'email' );
+				$rawRealname = $this->getClaim( 'name' );
+				$rawEmail = $this->getClaim( 'email' );
 
-				$this->subject = $this->getClaim( 'sub' );
+				$subject = $this->getClaim( 'sub' );
+				if ( $subject !== null && !is_string( $subject ) ) {
+					throw new UnexpectedValueException(
+						'The identity provider returned a subject that is not a string'
+					);
+				}
+				$this->subject = $subject;
 				$this->authManager->setAuthenticationSessionData( self::OIDC_SUBJECT_SESSION_KEY, $this->subject );
 
 				$this->issuer = $this->openIDConnectClient->getProviderURL();
 				$this->authManager->setAuthenticationSessionData( self::OIDC_ISSUER_SESSION_KEY, $this->issuer );
 
 				$this->getLogger()->debug(
-					'Values retrieved from identity provider are ' .
-					'Real name: ' . $realname .
-					', Email: ' . $email .
-					', Subject: ' . $this->subject .
-					', Issuer: ' . $this->issuer
+					'Values retrieved from identity provider are Real name: {realname}, Email: {email}, ' .
+					'Subject: {subject}, Issuer: {issuer}',
+					[
+						'realname' => $rawRealname,
+						'email' => $rawEmail,
+						'subject' => $this->subject,
+						'issuer' => $this->issuer,
+					]
 				);
 
 				$accessTokenPayload = (array)$this->openIDConnectClient->getAccessTokenPayload();
@@ -299,12 +309,18 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 				);
 
 				if ( $this->realNameProcessor ) {
-					$realname = ( $this->realNameProcessor )( $realname, $attributes );
+					$rawRealname = ( $this->realNameProcessor )( $rawRealname, $attributes );
+				}
+				$realname = $this->getStringValue( 'name', $rawRealname );
+				if ( $this->realNameProcessor ) {
 					$this->getLogger()->debug( 'Real name after processing: ' . $realname );
 				}
 
 				if ( $this->emailProcessor ) {
-					$email = ( $this->emailProcessor )( $email, $attributes );
+					$rawEmail = ( $this->emailProcessor )( $rawEmail, $attributes );
+				}
+				$email = $this->getStringValue( 'email', $rawEmail );
+				if ( $this->emailProcessor ) {
 					$this->getLogger()->debug( 'Email after processing: ' . $email );
 				}
 
@@ -562,15 +578,32 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 	 * This function first tries to get a claim from the ID token. If not found it aks the user info endpoint.
 	 * The function shall be called from authenticate() only.
 	 *
+	 * A claim can be any JSON value, and some identity providers return a list where the
+	 * specification calls for a string, so the value is returned as is for the processors.
+	 *
 	 * @param string $claimName The name of a claim.
-	 * @return string|null The claim value or null
+	 * @return mixed The claim value or null
 	 */
-	private function getClaim( string $claimName ): ?string {
+	private function getClaim( string $claimName ): mixed {
 		$value = $this->openIDConnectClient->getVerifiedClaims( $claimName );
 		if ( $value ) {
 			return $value;
 		}
 		return $this->openIDConnectClient->requestUserInfo( $claimName );
+	}
+
+	/**
+	 * A claim that is still not a string after processing is treated as missing.
+	 */
+	private function getStringValue( string $claimName, mixed $value ): ?string {
+		if ( $value === null || is_string( $value ) ) {
+			return $value;
+		}
+		$this->getLogger()->warning(
+			'Ignoring the {claim} claim, which is not a string',
+			[ 'claim' => $claimName ]
+		);
+		return null;
 	}
 
 	/**

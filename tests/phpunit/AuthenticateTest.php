@@ -28,7 +28,8 @@ class AuthenticateTest extends MediaWikiIntegrationTestCase {
 		$result,
 		$preferred_username = null,
 		$realname = null,
-		$email = null
+		$email = null,
+		$subject = null
 	) {
 		// phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged
 		$client = @$this->createNoOpMock( OpenIDConnectClient::class, [
@@ -58,16 +59,18 @@ class AuthenticateTest extends MediaWikiIntegrationTestCase {
 		} else {
 			$client->method( 'authenticate' )->willReturn( $result );
 		}
-		$client->method( 'getVerifiedClaims' )->willReturnCallback( static function ( $key ) use ( $realname, $email ) {
-			switch ( $key ) {
-				case 'name':
-					return $realname;
-				case 'email':
-					return $email;
-				case 'sub':
-					return $realname;
+		$client->method( 'getVerifiedClaims' )->willReturnCallback(
+			static function ( $key ) use ( $realname, $email, $subject ) {
+				switch ( $key ) {
+					case 'name':
+						return $realname;
+					case 'email':
+						return $email;
+					case 'sub':
+						return $subject ?? $realname;
+				}
 			}
-		} );
+		);
 		$client->method( 'requestUserInfo' )->willReturnCallback( static function ( $key ) use ( $preferred_username ) {
 			switch ( $key ) {
 				case 'preferred_username':
@@ -114,14 +117,14 @@ class AuthenticateTest extends MediaWikiIntegrationTestCase {
 			$services->getUserFactory()
 		);
 		$oidc->init( 'configId', $config );
-		$result = $oidc->authenticate( $id, $username, $realname, $email, $errorMessage );
+		$result = $oidc->authenticate( $id, $username, $actualRealname, $actualEmail, $errorMessage );
 
 		$this->assertTrue( $result, $testName . ' result' );
 		$expectedId = $getIdFromTestUser ? $userIdentityLookup->getUserIdentityByName( 'John' )->getId() : 0;
 		$this->assertEquals( $expectedId, $id, $testName . ' id' );
 		$this->assertEquals( $expectedUsername, $username, $testName . ' username' );
-		$this->assertEquals( $expectedRealname, $realname, $testName . ' real name' );
-		$this->assertEquals( $expectedEmail, $email, $testName . ' email' );
+		$this->assertEquals( $expectedRealname, $actualRealname, $testName . ' real name' );
+		$this->assertEquals( $expectedEmail, $actualEmail, $testName . ' email' );
 	}
 
 	public static function provideAuthenticateSuccess() {
@@ -164,6 +167,43 @@ class AuthenticateTest extends MediaWikiIntegrationTestCase {
 			'JANE',
 			'JANE SMITH',
 			'JANE.SMITH@EXAMPLE.COM'
+		];
+		yield [
+			'New user, list of emails, email processor picks one',
+			[
+				'plugin' => 'OpenIDConnect',
+				'data' => [
+					'providerURL' => 'https://provider.url.com',
+					'clientID' => 'clientIDvalue',
+					'clientsecret' => 'clientsecretvalue',
+					'emailProcessor' => static fn ( $email, $attributes ) => $email[0]
+				]
+			],
+			'Jane',
+			'Jane Smith',
+			[ 'jane.smith@example.com', 'jsmith@example.org' ],
+			false,
+			'Jane',
+			'Jane Smith',
+			'jane.smith@example.com'
+		];
+		yield [
+			'New user, list of emails, no email processor',
+			[
+				'plugin' => 'OpenIDConnect',
+				'data' => [
+					'providerURL' => 'https://provider.url.com',
+					'clientID' => 'clientIDvalue',
+					'clientsecret' => 'clientsecretvalue'
+				]
+			],
+			'Jane',
+			'Jane Smith',
+			[ 'jane.smith@example.com', 'jsmith@example.org' ],
+			false,
+			'Jane',
+			'Jane Smith',
+			null
 		];
 		yield [
 			'New user, preferred name, user real name as username (ignored), no conflict',
@@ -364,6 +404,37 @@ class AuthenticateTest extends MediaWikiIntegrationTestCase {
 		$result = $oidc->authenticate( $id, $username, $realname, $email, $errorMessage );
 
 		$this->assertFalse( $result, 'authentication failure' );
+	}
+
+	public function testAuthenticateSubjectNotString() {
+		$config =
+			[
+				'plugin' => 'OpenIDConnect',
+				'data' => [
+					'providerURL' => 'https://provider.url.com',
+					'clientID' => 'clientIDvalue',
+					'clientsecret' => 'clientsecretvalue',
+				]
+			];
+		$client = $this->getClient( $config, true, 'Jane', 'Jane Smith', 'jane.smith@example.com', [ 'a', 'b' ] );
+
+		$services = $this->getServiceContainer();
+		$oidc = new OpenIDConnect(
+			$services->getMainConfig(),
+			$services->getAuthManager(),
+			$client,
+			$services->getUserIdentityLookup(),
+			$services->get( 'UserNameUtils' ),
+			$services->get( 'OpenIDConnectStore' ),
+			$services->getTitleFactory(),
+			$services->getGlobalIdGenerator(),
+			$services->getUserFactory()
+		);
+		$oidc->init( 'configId', $config );
+		$result = $oidc->authenticate( $id, $username, $realname, $email, $errorMessage );
+
+		$this->assertFalse( $result );
+		$this->assertSame( 'The identity provider returned a subject that is not a string', $errorMessage );
 	}
 
 	public function testAuthenticateException() {
