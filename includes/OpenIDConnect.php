@@ -384,6 +384,13 @@ class OpenIDConnect extends PluggableAuth implements BackchannelLogoutAwarePlugi
 	public function deauthenticate( UserIdentity &$user ): void {
 		if ( $this->singleLogout ) {
 			$idToken = $this->getSessionSecret( self::OIDC_IDTOKEN_SESSION_KEY );
+			if ( !is_string( $idToken ) ) {
+				// The session cannot decrypt the token after $wgSecretKey or $wgSessionSecret changes
+				$this->getLogger()->warning(
+					'Not signing out of the identity provider because the session has no ID token'
+				);
+				return;
+			}
 			$returnTo = $this->authManager->getRequest()->getVal( 'returnto' );
 			$title = null;
 			if ( $returnTo ) {
