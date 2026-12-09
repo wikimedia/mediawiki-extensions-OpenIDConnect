@@ -4,7 +4,7 @@
 			"شاه زمان پټان"
 		]
 	},
-	"openidconnect-desc": "د لگون‌وړ‌تاييد سره په گډه د پرانېستي‌پېژند نښلېدا کارولو سره تاييد چمتو کوي",
+	"openidconnect-desc": "د PluggableAuth سره په گډه د OpenID نښلېدا کارولو سره تاييد چمتو کوي",
 	"selectopenidconnectissuer": "د تاييد چاری کوونکی غوره کړئ",
 	"prefs-openidconnect": "د پرانېستي‌پېژند نښلېدلې هويتونه",
 	"openidconnect-prefs-issuer": "جاري کوونکی",
