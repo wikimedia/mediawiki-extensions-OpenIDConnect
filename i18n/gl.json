@@ -1,9 +1,13 @@
 {
 	"@metadata": {
 		"authors": [
-			"Elisardojm"
+			"Elisardojm",
+			"Toliño"
 		]
 	},
 	"openidconnect-desc": "Proporciona autentificación usando OpenID xunto con PluggableAuth",
-	"selectopenidconnectissuer": "Seleccionar distribuidor de autenticación"
+	"selectopenidconnectissuer": "Seleccionar distribuidor de autenticación",
+	"prefs-openidconnect": "Identidades de OpenID Connect",
+	"openidconnect-prefs-issuer": "Emisor",
+	"openidconnect-prefs-subject": "Asunto"
 }

@@ -1,9 +1,13 @@
 {
 	"@metadata": {
 		"authors": [
-			"Liuxinyu970226"
+			"Liuxinyu970226",
+			"GuoPC"
 		]
 	},
 	"openidconnect-desc": "提供使用OpenID连接与PluggableAuth结合的认证",
-	"selectopenidconnectissuer": "选择认证提供商"
+	"selectopenidconnectissuer": "选择认证提供商",
+	"prefs-openidconnect": "OpenID连接身份",
+	"openidconnect-prefs-issuer": "签发者",
+	"openidconnect-prefs-subject": "主体"
 }

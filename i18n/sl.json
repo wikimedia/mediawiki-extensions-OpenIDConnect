@@ -5,5 +5,8 @@
 		]
 	},
 	"openidconnect-desc": "Zagotavlja avtentikacijo z OpenID Connect v kombinaciji s PluggableAuth",
-	"selectopenidconnectissuer": "Izberite izdajatelja avtentikacije"
+	"selectopenidconnectissuer": "Izberite izdajatelja avtentikacije",
+	"prefs-openidconnect": "identitete OpenID Connect",
+	"openidconnect-prefs-issuer": "Izdajatelj",
+	"openidconnect-prefs-subject": "Subjekt"
 }
