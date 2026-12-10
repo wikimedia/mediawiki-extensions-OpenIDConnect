@@ -1,0 +1,9 @@
+{
+	"@metadata": {
+		"authors": [
+			"شاه زمان پټان"
+		]
+	},
+	"openidconnect-desc": "د PluggableAuth سره په گډه د OpenID نښلېدا کارولو سره تاييد چمتو کوي",
+	"selectopenidconnectissuer": "د تاييد چاری کوونکی غوره کړئ"
+}
