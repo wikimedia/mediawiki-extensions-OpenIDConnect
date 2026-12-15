@@ -4,6 +4,7 @@ namespace MediaWiki\Extension\OpenIDConnect\Tests;
 
 use MediaWiki\Extension\OpenIDConnect\PreferencesHooks;
 use MediaWikiIntegrationTestCase;
+use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
  * @covers \MediaWiki\Extension\OpenIDConnect\PreferencesHooks
@@ -22,6 +23,7 @@ class PreferencesHooksTest extends MediaWikiIntegrationTestCase {
 	public function testListsIdentities() {
 		$user = $this->getTestUser()->getUser();
 		$store = $this->getServiceContainer()->getService( 'OpenIDConnectStore' );
+		ConvertibleTimestamp::setFakeTime( '20261201120000' );
 		$store->saveExtraAttributes( $user->getId(), '<b>subject-b</b>', 'https://b.example.com' );
 		$store->saveExtraAttributes( $user->getId(), 'subject-a', 'https://a.example.com' );
 
@@ -38,6 +40,30 @@ class PreferencesHooksTest extends MediaWikiIntegrationTestCase {
 		);
 		$this->assertStringContainsString( '&lt;b>subject-b&lt;/b>', $field['default'] );
 		$this->assertStringNotContainsString( '<b>', $field['default'] );
+		$this->assertSame( 2, substr_count( $field['default'], '<td>12:00, 1 December 2026</td>' ) );
+	}
+
+	public function testIdentityWithoutLinkedTime() {
+		$user = $this->getTestUser()->getUser();
+		$this->getDb()->newInsertQueryBuilder()
+			->insertInto( 'openid_connect' )
+			->row( [
+				'oidc_user' => $user->getId(),
+				'oidc_subject' => 'subject-old',
+				'oidc_issuer' => 'https://old.example.com'
+			] )
+			->caller( __METHOD__ )->execute();
+
+		$this->setUserLang( 'qqx' );
+		$store = $this->getServiceContainer()->getService( 'OpenIDConnectStore' );
+		$this->assertSame(
+			[ [ 'subject' => 'subject-old', 'issuer' => 'https://old.example.com', 'linked' => null ] ],
+			$store->getIdentities( $user->getId() )
+		);
+		$this->assertStringContainsString(
+			'<td>subject-old</td><td>(openidconnect-prefs-linked-unknown)</td>',
+			$this->getPreferences( $user )['openidconnect-identities']['default']
+		);
 	}
 
 	public function testNoIdentities() {

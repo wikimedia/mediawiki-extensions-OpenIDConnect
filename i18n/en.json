@@ -8,5 +8,7 @@
 	"selectopenidconnectissuer": "Select Authentication Issuer",
 	"prefs-openidconnect": "OpenID Connect identities",
 	"openidconnect-prefs-issuer": "Issuer",
-	"openidconnect-prefs-subject": "Subject"
+	"openidconnect-prefs-subject": "Subject",
+	"openidconnect-prefs-linked": "Date linked",
+	"openidconnect-prefs-linked-unknown": "Unknown"
 }
