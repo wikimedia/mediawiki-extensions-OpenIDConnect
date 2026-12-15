@@ -25,7 +25,8 @@ class OpenIDConnectStore {
 			[
 				'oidc_user' => $id,
 				'oidc_subject' => $subject,
-				'oidc_issuer' => $issuer
+				'oidc_issuer' => $issuer,
+				'oidc_linked' => $dbw->timestamp()
 			],
 			__METHOD__
 		);
@@ -67,12 +68,13 @@ class OpenIDConnectStore {
 
 	/**
 	 * @param int $id user id
-	 * @return array[] the user's identities, each an array with 'subject' and 'issuer' keys
+	 * @return array[] the user's identities, each an array with 'subject', 'issuer' and
+	 *  'linked' keys; 'linked' is null for identities linked before it was recorded
 	 */
 	public function getIdentities( int $id ): array {
 		$dbr = $this->loadBalancer->getConnection( DB_REPLICA );
 		$res = $dbr->newSelectQueryBuilder()
-			->select( [ 'oidc_subject', 'oidc_issuer' ] )
+			->select( [ 'oidc_subject', 'oidc_issuer', 'oidc_linked' ] )
 			->from( 'openid_connect' )
 			->where( [ 'oidc_user' => $id ] )
 			->orderBy( [ 'oidc_issuer', 'oidc_subject' ] )
@@ -81,7 +83,8 @@ class OpenIDConnectStore {
 		foreach ( $res as $row ) {
 			$identities[] = [
 				'subject' => $row->oidc_subject,
-				'issuer' => $row->oidc_issuer
+				'issuer' => $row->oidc_issuer,
+				'linked' => $row->oidc_linked === null ? null : wfTimestamp( TS_MW, $row->oidc_linked )
 			];
 		}
 		return $identities;

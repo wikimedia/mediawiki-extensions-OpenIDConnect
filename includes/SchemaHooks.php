@@ -18,5 +18,6 @@ class SchemaHooks implements LoadExtensionSchemaUpdatesHook {
 		$dir = __DIR__ . '/../sql/' . $updater->getDB()->getType() . '/';
 		$updater->addExtensionTable( 'openid_connect', $dir . 'OpenIDConnect.sql' );
 		$updater->addExtensionField( 'openid_connect', 'oidc_id', $dir . 'ChangePrimaryKey.sql' );
+		$updater->addExtensionField( 'openid_connect', 'oidc_linked', $dir . 'AddLinked.sql' );
 	}
 }

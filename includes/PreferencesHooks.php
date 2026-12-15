@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\OpenIDConnect;
 
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Html\Html;
 use MediaWiki\Preferences\Hook\GetPreferencesHook;
 
@@ -24,14 +25,19 @@ class PreferencesHooks implements GetPreferencesHook {
 		if ( !$identities ) {
 			return;
 		}
+		$language = RequestContext::getMain()->getLanguage();
 		$rows = Html::rawElement( 'tr', [],
 			Html::element( 'th', [], wfMessage( 'openidconnect-prefs-issuer' )->text() ) .
-			Html::element( 'th', [], wfMessage( 'openidconnect-prefs-subject' )->text() )
+			Html::element( 'th', [], wfMessage( 'openidconnect-prefs-subject' )->text() ) .
+			Html::element( 'th', [], wfMessage( 'openidconnect-prefs-linked' )->text() )
 		);
 		foreach ( $identities as $identity ) {
 			$rows .= Html::rawElement( 'tr', [],
 				Html::element( 'td', [], $identity['issuer'] ) .
-				Html::element( 'td', [], $identity['subject'] )
+				Html::element( 'td', [], $identity['subject'] ) .
+				Html::element( 'td', [], $identity['linked'] === null ?
+					wfMessage( 'openidconnect-prefs-linked-unknown' )->text() :
+					$language->userTimeAndDate( $identity['linked'], $user ) )
 			);
 		}
 		$preferences['openidconnect-identities'] = [

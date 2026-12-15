@@ -9,5 +9,7 @@
 	"selectopenidconnectissuer": "Title of OpenID Connect issuer selection page",
 	"prefs-openidconnect": "Heading on [[Special:Preferences]] for the section that lists the user's OpenID Connect identities.",
 	"openidconnect-prefs-issuer": "Column heading on [[Special:Preferences]] for the issuer (identity provider) of each of the user's OpenID Connect identities.",
-	"openidconnect-prefs-subject": "Column heading on [[Special:Preferences]] for the subject (the user's ID at the identity provider) of each of the user's OpenID Connect identities."
+	"openidconnect-prefs-subject": "Column heading on [[Special:Preferences]] for the subject (the user's ID at the identity provider) of each of the user's OpenID Connect identities.",
+	"openidconnect-prefs-linked": "Column heading on [[Special:Preferences]] for the time each of the user's OpenID Connect identities was linked to the account. Identities linked before this time was recorded show {{msg-mw|openidconnect-prefs-linked-unknown}}.",
+	"openidconnect-prefs-linked-unknown": "Shown on [[Special:Preferences]] in the {{msg-mw|openidconnect-prefs-linked}} column for an OpenID Connect identity that was linked before this time was recorded."
 }
