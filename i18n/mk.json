@@ -5,5 +5,8 @@
 		]
 	},
 	"openidconnect-desc": "Овозможува заверка со OpenID Connect која работи заедно со PluggableAuth",
-	"selectopenidconnectissuer": "Изберете издавач на заверката"
+	"selectopenidconnectissuer": "Изберете издавач на заверката",
+	"prefs-openidconnect": "Идентитети на OpenID Connect",
+	"openidconnect-prefs-issuer": "Издавач",
+	"openidconnect-prefs-subject": "Предмет"
 }
