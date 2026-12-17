@@ -9,5 +9,7 @@
 	"selectopenidconnectissuer": "Seleccionar distribuidor de autenticación",
 	"prefs-openidconnect": "Identidades de OpenID Connect",
 	"openidconnect-prefs-issuer": "Emisor",
-	"openidconnect-prefs-subject": "Asunto"
+	"openidconnect-prefs-subject": "Asunto",
+	"openidconnect-prefs-linked": "Data de vinculación",
+	"openidconnect-prefs-linked-unknown": "Descoñecida"
 }
