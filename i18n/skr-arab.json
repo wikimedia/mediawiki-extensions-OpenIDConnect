@@ -1,0 +1,10 @@
+{
+	"@metadata": {
+		"authors": [
+			"Saraiki",
+			"Tauqeerkhansurani"
+		]
+	},
+	"openidconnect-desc": "PluggableAuth دے نال OpenID Connect ورت کے تصدیق ݙیندا ہے",
+	"selectopenidconnectissuer": "تصدیق جاری کرݨ آلا چُݨو"
+}
