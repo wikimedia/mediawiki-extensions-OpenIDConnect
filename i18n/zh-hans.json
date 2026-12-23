@@ -9,5 +9,7 @@
 	"selectopenidconnectissuer": "选择认证提供商",
 	"prefs-openidconnect": "OpenID连接身份",
 	"openidconnect-prefs-issuer": "签发者",
-	"openidconnect-prefs-subject": "主体"
+	"openidconnect-prefs-subject": "主体",
+	"openidconnect-prefs-linked": "链接日期",
+	"openidconnect-prefs-linked-unknown": "未知"
 }

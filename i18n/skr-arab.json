@@ -1,8 +1,15 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
-	"openidconnect-prefs-subject": "موضوع"
+	"openidconnect-desc": "PluggableAuth دے نال OpenID Connect ورت کے تصدیق ݙیندا ہے",
+	"selectopenidconnectissuer": "تصدیق جاری کرݨ آلا چُݨو",
+	"prefs-openidconnect": "اوپن آئی ڈی کنیکٹ شناختاں",
+	"openidconnect-prefs-issuer": "جاری کرݨ آلا",
+	"openidconnect-prefs-subject": "موضوع",
+	"openidconnect-prefs-linked": "لنک تھیوݨ دی تاریخ",
+	"openidconnect-prefs-linked-unknown": "نامعلوم"
 }

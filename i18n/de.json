@@ -6,6 +6,9 @@
 	},
 	"openidconnect-desc": "Ermöglicht eine Authentifizierung mithilfe OpenID Connect in Verbindung mit PluggableAuth",
 	"selectopenidconnectissuer": "Authentifizierungsgeber auswählen",
+	"prefs-openidconnect": "OpenID Connect-Identitäten",
 	"openidconnect-prefs-issuer": "Aussteller",
-	"openidconnect-prefs-subject": "Thema"
+	"openidconnect-prefs-subject": "Thema",
+	"openidconnect-prefs-linked": "Datum verknüpft",
+	"openidconnect-prefs-linked-unknown": "Unbekannt"
 }

@@ -6,5 +6,7 @@
 	},
 	"prefs-openidconnect": "Aqoonsiyada OpenID Connect",
 	"openidconnect-prefs-issuer": "Soo saaraha",
-	"openidconnect-prefs-subject": "Mawduuc"
+	"openidconnect-prefs-subject": "Mawduuc",
+	"openidconnect-prefs-linked": "Taariikhda la xiriirisay",
+	"openidconnect-prefs-linked-unknown": "Lama yaqaan"
 }
